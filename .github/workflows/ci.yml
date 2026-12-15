@@ -1,8 +1,8 @@
 name: CI
+# Manual trigger only for now (Actions is unavailable on this account); switch back to
+# `push` / `pull_request` to run it on every change. The same steps run locally, see README "Testing".
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   test:

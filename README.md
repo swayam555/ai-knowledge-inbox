@@ -274,7 +274,7 @@ npm run eval       retrieval quality report
 - **Server unit tests:** chunker invariants (size limits, no mid-sentence cuts, overlap, offsets), FTS query escaping, vector index, citation parsing, extractive answers, snippets, SSRF blocking (loopback, metadata IP, IPv6), redirect limits, size caps, timeouts, and retryable vs permanent classification.
 - **API integration tests** (supertest, in-memory SQLite, deterministic hash embedder, fake LLM): 202 + async completion, dedupe 409, validation 400s per field, malformed JSON, list filters/paging/tags, update/delete/404, LLM answers with cited flags, the relevance gate (LLM not called), scoping, extractive mode, LLM-failure fallback, SSE event order, retries with backoff then manual reindex, crash recovery.
 - **End-to-end** (Playwright, real server, **real MiniLM embeddings**, real SQLite): the full flow in both modes. The "LLM" project points the server at a small local mock that speaks the OpenAI streaming protocol, so the streaming path is tested without a paid key.
-- The full suite was run twice, back to back, on a clean checkout before submission.
+- The full suite (`npm ci`, typecheck, tests, build, eval, e2e) was run twice, back to back, on fresh clones before submission. The same steps are in `.github/workflows/ci.yml` (currently manual-trigger).
 
 ## Known limitations
 
