@@ -6,7 +6,7 @@ A small, production-style **"AI knowledge inbox"**: save short notes or URLs, as
 - **RAG:** structure-aware chunking → local embeddings (all-MiniLM-L6-v2 via ONNX; no API key needed) → **hybrid retrieval** (vectors + BM25, fused with weighted Reciprocal Rank Fusion) → relevance gate → any OpenAI-compatible LLM (streamed), with an **offline extractive fallback**
 - **Async ingestion:** `POST /ingest` returns `202` immediately; a durable SQLite-backed job queue fetches, chunks and embeds in the background, retrying with exponential backoff and surviving restarts
 - **Frontend:** React 19 + hooks + Tailwind v4: capture box (note / link / text file), live-updating library, streaming answers with clickable citations, source snippets with highlighted terms, history
-- **Tests:** 52 server tests, 14 web tests, 14 Playwright end-to-end tests in two modes, plus a retrieval-quality eval (`npm run eval`)
+- **Tests:** 53 server tests, 14 web tests, 14 Playwright end-to-end tests in two modes, plus a retrieval-quality eval (`npm run eval`)
 
 ![Answer with citations](docs/screenshots/answer.png)
 
@@ -253,7 +253,7 @@ Server-side fetching of user-supplied URLs is a classic SSRF vector. `fetchUrl` 
 - **Text file import** (.txt / .md / .csv / .json, drag-and-drop), **tags** with a tag filter, library search and type filter
 - **Duplicate detection** (409) that jumps to the existing item
 - **Question history** you can reopen without another LLM call
-- **SSRF protection** for URL ingestion; Readability-based article extraction
+- **SSRF protection** for URL ingestion; Readability-based article extraction that also drops reference lists, footnotes, nav boxes and "See also / References / External links" sections, so citations to *other* papers don't crowd real content out of the top-K
 - Keyboard shortcuts: `/` focuses the question box, `Enter` asks, `Ctrl/⌘+Enter` saves a note
 - Responsive layout (the question box moves to the top on mobile), CI workflow, Dockerfile
 
@@ -266,7 +266,7 @@ Server-side fetching of user-supplied URLs is a classic SSRF vector. `fetchUrl` 
 ## Testing
 
 ```
-npm test           server: 52 tests · web: 14 tests
+npm test           server: 53 tests · web: 14 tests
 npm run e2e        14 Playwright tests (7 scenarios × {extractive, llm})
 npm run eval       retrieval quality report
 ```

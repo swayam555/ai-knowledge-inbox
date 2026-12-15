@@ -78,3 +78,25 @@ describe('extractText', () => {
     expect(extractText('# Notes\n\nbody', 'text/markdown', 'h').title).toBe('Notes');
   });
 });
+
+describe('extractText boilerplate removal', () => {
+  it('drops reference lists, footnotes and nav boxes so they are not indexed', () => {
+    const body = `<html><head><title>Vectors</title></head><body><article>
+      <h1>Vectors</h1>
+      <p>${'A vector database stores embeddings and answers nearest neighbour queries. '.repeat(5)}</p>
+      <p>HNSW is a popular graph index.<sup class="reference">[3]</sup></p>
+      <h2>References</h2>
+      <div class="reflist"><ol class="references"><li>↑ Malkov, Yury (2016). "Efficient and robust ANN search".</li></ol></div>
+      <ul><li>^ Another stray citation, 2019.</li></ul>
+      <div class="navbox">Databases · SQL · NoSQL · Graph</div>
+      <h2>See also</h2><ul><li>Graph database – Database using graph structures</li></ul>
+      <h2>External links</h2><ul><li>Official site</li></ul>
+    </article></body></html>`;
+    const doc = extractText(body, 'text/html', 'h');
+    expect(doc.text).toContain('HNSW is a popular graph index.');
+    expect(doc.text).not.toContain('Malkov');
+    expect(doc.text).not.toContain('stray citation');
+    expect(doc.text).not.toContain('NoSQL');
+    expect(doc.text).not.toMatch(/See also|Graph database|External links|Official site/);
+  });
+});

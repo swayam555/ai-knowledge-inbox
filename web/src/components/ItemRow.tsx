@@ -20,7 +20,7 @@ export function ItemRow({ item, inScope, highlighted, onOpen, onToggleScope, onR
   const [confirming, setConfirming] = useState(false);
   useEffect(() => {
     if (!confirming) return;
-    const t = setTimeout(() => setConfirming(false), 3000);
+    const t = setTimeout(() => setConfirming(false), 5000);
     return () => clearTimeout(t);
   }, [confirming]);
   return (
