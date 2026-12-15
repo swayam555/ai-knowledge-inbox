@@ -9,7 +9,8 @@
     "start": "node --env-file-if-exists=../.env dist/index.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "eval": "tsx --env-file-if-exists=../.env scripts/eval.ts"
+    "eval": "tsx --env-file-if-exists=../.env scripts/eval.ts",
+    "smoke:llm": "tsx --env-file-if-exists=../.env scripts/smoke-llm.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

@@ -145,3 +145,24 @@ test('keyboard: "/" focuses the question box', async ({ page }) => {
   await page.keyboard.press('/');
   await expect(page.locator('#question')).toBeFocused();
 });
+
+test('Stop cancels a streaming answer without re-asking', async ({ page }, info) => {
+  test.skip(info.project.name !== 'llm', 'streaming is only slow enough to stop with the LLM mock');
+  const id = uid();
+  await addNote(page, `Stop test ${id}: the quarterly review happens on the third Friday of each quarter.`);
+  await expect(row(page, `Stop test ${id}`)).toHaveAttribute('data-status', 'ready');
+
+  const queries: string[] = [];
+  page.on('request', (r) => r.method() === 'POST' && r.url().endsWith('/query') && queries.push(r.url()));
+  await page.locator('#question').fill(`Tell me slowly when the stop test ${id} review happens`);
+  await page.keyboard.press('Enter');
+  const stop = page.getByRole('button', { name: 'Stop', exact: true });
+  await expect(stop).toBeVisible();
+  await expect(page.getByTestId('answer')).toContainText('Based on your saved content');
+  await stop.click();
+
+  await expect(page.getByRole('button', { name: 'Ask', exact: true })).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(queries).toHaveLength(1); // the bug re-submitted the form, sending a second /query
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
+});

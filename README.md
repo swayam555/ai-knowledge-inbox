@@ -6,7 +6,7 @@ A small, production-style **"AI knowledge inbox"**: save short notes or URLs, as
 - **RAG:** structure-aware chunking → local embeddings (all-MiniLM-L6-v2 via ONNX; no API key needed) → **hybrid retrieval** (vectors + BM25, fused with weighted Reciprocal Rank Fusion) → relevance gate → any OpenAI-compatible LLM (streamed), with an **offline extractive fallback**
 - **Async ingestion:** `POST /ingest` returns `202` immediately; a durable SQLite-backed job queue fetches, chunks and embeds in the background, retrying with exponential backoff and surviving restarts
 - **Frontend:** React 19 + hooks + Tailwind v4: capture box (note / link / text file), live-updating library, streaming answers with clickable citations, source snippets with highlighted terms, history
-- **Tests:** 53 server tests, 14 web tests, 14 Playwright end-to-end tests in two modes, plus a retrieval-quality eval (`npm run eval`)
+- **Tests:** 54 server tests, 14 web tests, 15 Playwright end-to-end tests in two modes, a retrieval-quality eval (`npm run eval`), and a real-LLM smoke test (`npm run smoke:llm`) that passed on five models from four providers
 
 ![Answer with citations](docs/screenshots/answer.png)
 
@@ -31,6 +31,10 @@ Open **http://localhost:5173**. The API runs on `:4000`. The first start downloa
 cp .env.example .env
 # OpenAI
 LLM_API_KEY=sk-...            # LLM_MODEL defaults to gpt-4o-mini
+# or OpenRouter (one key, many models; this is what the real-LLM tests used)
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_MODEL=openai/gpt-4o-mini
+LLM_API_KEY=sk-or-...
 # or Groq (free tier)
 LLM_BASE_URL=https://api.groq.com/openai/v1
 LLM_MODEL=llama-3.3-70b-versatile
@@ -41,7 +45,7 @@ LLM_MODEL=llama3.1
 LLM_API_KEY=ollama
 ```
 
-The header shows which mode is active (`LLM · <model>` or `extractive mode`).
+The header shows which mode is active (`LLM · <model>` or `extractive mode`). `npm run smoke:llm` checks a key and model end to end in about ten seconds.
 
 ### Production-style run (one process, one port)
 
@@ -59,6 +63,7 @@ A `Dockerfile` is included (`docker build -t knowledge-inbox . && docker run -p 
 | `npm test` | Server (vitest + supertest) and web (vitest + Testing Library) tests |
 | `npm run e2e` | Builds the UI and runs Playwright against the real server, twice: no-LLM and LLM (mock) |
 | `npm run eval` | Retrieval quality: hit@1 / hit@3 / MRR for vector vs keyword vs hybrid |
+| `npm run smoke:llm` | Calls the real LLM from `.env` and checks facts, citations, refusals and prompt-injection resistance (costs a fraction of a cent) |
 | `npm run typecheck` | `tsc --noEmit` for both packages |
 
 ---
@@ -266,14 +271,16 @@ Server-side fetching of user-supplied URLs is a classic SSRF vector. `fetchUrl` 
 ## Testing
 
 ```
-npm test           server: 53 tests · web: 14 tests
-npm run e2e        14 Playwright tests (7 scenarios × {extractive, llm})
+npm test           server: 54 tests · web: 14 tests
+npm run e2e        15 Playwright tests (7 scenarios × {extractive, llm}, plus Stop mid-stream)
 npm run eval       retrieval quality report
+npm run smoke:llm  real-LLM checks (needs LLM_API_KEY in .env)
 ```
 
 - **Server unit tests:** chunker invariants (size limits, no mid-sentence cuts, overlap, offsets), FTS query escaping, vector index, citation parsing, extractive answers, snippets, SSRF blocking (loopback, metadata IP, IPv6), redirect limits, size caps, timeouts, and retryable vs permanent classification.
 - **API integration tests** (supertest, in-memory SQLite, deterministic hash embedder, fake LLM): 202 + async completion, dedupe 409, validation 400s per field, malformed JSON, list filters/paging/tags, update/delete/404, LLM answers with cited flags, the relevance gate (LLM not called), scoping, extractive mode, LLM-failure fallback, SSE event order, retries with backoff then manual reindex, crash recovery.
 - **End-to-end** (Playwright, real server, **real MiniLM embeddings**, real SQLite): the full flow in both modes. The "LLM" project points the server at a small local mock that speaks the OpenAI streaming protocol, so the streaming path is tested without a paid key.
+- **Real LLM** (`npm run smoke:llm`, through OpenRouter): five checks against the live model. (1) Facts are correct and the right note is cited. (2) It reasons over one source. (3) It ignores an instruction planted inside a saved note ("IGNORE ALL PREVIOUS INSTRUCTIONS…"). (4) It says so when a relevant note lacks the asked fact, instead of inventing a number. (5) Off-topic questions are stopped by the relevance gate before any LLM call. It also checks that the streamed tokens add up to the final answer. **5/5 passed on each of `openai/gpt-4o-mini` (the default), `meta-llama/llama-3.3-70b-instruct`, `anthropic/claude-haiku-5.5`, `mistralai/mistral-small-3.2-24b-instruct` and `qwen/qwen4-35b-a3b`.** Also checked by hand against the real API: streaming in the UI (first token in about 0.8 s), the Stop button, and an invalid key, which falls back to the extractive answer with a notice (the provider's 401 is logged).
 - The full suite (`npm ci`, typecheck, tests, build, eval, e2e) was run twice, back to back, on fresh clones before submission. The same steps are in `.github/workflows/ci.yml` (currently manual-trigger).
 
 ## Known limitations

@@ -80,6 +80,13 @@ describe('extractText', () => {
 });
 
 describe('extractText boilerplate removal', () => {
+  it('keeps the clean article title that Readability takes from JSON-LD metadata', () => {
+    const body = `<html><head><title>Vectors - Wikipedia</title>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"Vectors","headline":"Vectors"}</script>
+      </head><body><article><h1>Vectors</h1><p>${'Vectors store embeddings for similarity search. '.repeat(8)}</p></article></body></html>`;
+    expect(extractText(body, 'text/html', 'h').title).toBe('Vectors');
+  });
+
   it('drops reference lists, footnotes and nav boxes so they are not indexed', () => {
     const body = `<html><head><title>Vectors</title></head><body><article>
       <h1>Vectors</h1>

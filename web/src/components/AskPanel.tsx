@@ -103,12 +103,22 @@ export function AskPanel({ ask, readyCount, scope, onClearScope, onRemoveFromSco
               </>
             )}
           </div>
+          {/* Distinct keys matter: if React reused one <button> for both, clicking Stop would flip it
+              to type="submit" before the click's default action runs, and re-submit the question. */}
           {busy ? (
-            <button type="button" className="btn-ghost border border-line" onClick={ask.stop}>
+            <button
+              key="stop"
+              type="button"
+              className="btn-ghost border border-line"
+              onClick={(e) => {
+                e.preventDefault();
+                ask.stop();
+              }}
+            >
               Stop
             </button>
           ) : (
-            <button type="submit" className="btn-primary" disabled={question.trim().length < 3}>
+            <button key="ask" type="submit" className="btn-primary" disabled={question.trim().length < 3}>
               Ask <ArrowIcon />
             </button>
           )}

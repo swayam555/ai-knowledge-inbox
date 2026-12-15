@@ -34,7 +34,10 @@ http
       req.on('data', (c) => (body += c));
       req.on('end', async () => {
         const { messages, stream, model } = JSON.parse(body);
-        const text = answerFrom(messages);
+        const user = messages.find((m) => m.role === 'user')?.content ?? '';
+        // "slowly" in the question makes the stream take ~3 s, so the UI's Stop button can be tested.
+        const slow = /slowly/i.test(user.split('Question:').pop() ?? '');
+        const text = slow ? `${answerFrom(messages)} ${'More detail follows here. '.repeat(30)}` : answerFrom(messages);
         if (!stream) {
           res.writeHead(200, { 'content-type': 'application/json' });
           return res.end(JSON.stringify({ model, choices: [{ message: { role: 'assistant', content: text } }] }));
@@ -42,7 +45,7 @@ http
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         for (const word of text.split(/(?<= )/)) {
           res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: word } }] })}\n\n`);
-          await new Promise((r) => setTimeout(r, 15));
+          await new Promise((r) => setTimeout(r, slow ? 20 : 15));
         }
         res.end('data: [DONE]\n\n');
       });

@@ -49,7 +49,8 @@ export function extractText(body: string, contentType: string, fallbackTitle: st
  * they crowd real paragraphs out of the top-K (a Wikipedia page has dozens of citations).
  */
 const BOILERPLATE = [
-  'script', 'style', 'noscript', 'template', 'svg',
+  // Not 'script': Readability reads the page title from JSON-LD <script> metadata and strips scripts itself.
+  'style', 'noscript', 'template', 'svg',
   '.references', '.reflist', '.mw-references-wrap', '.refbegin', 'sup.reference', '.mw-cite-backlink',
   '.navbox', '.vertical-navbox', '.catlinks', '.mw-editsection', '.hatnote', '.metadata', '.ambox', '#toc', '.toc',
   '[role="navigation"]', '[role="doc-endnotes"]', '[role="doc-bibliography"]', '.footnotes', '.bibliography', '.citation',

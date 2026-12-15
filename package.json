@@ -11,7 +11,8 @@
     "test": "npm test -w server && npm test -w web",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "e2e": "npm run e2e -w web",
-    "eval": "npm run eval -w server"
+    "eval": "npm run eval -w server",
+    "smoke:llm": "npm run smoke:llm -w server"
   },
   "engines": { "node": ">=22.13" }
 }
