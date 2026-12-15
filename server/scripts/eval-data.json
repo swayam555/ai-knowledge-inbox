@@ -1,0 +1,36 @@
+{
+  "documents": [
+    { "id": "offsite", "title": "Team offsite plan", "content": "We fly to Goa on March 14 and return March 17. The budget is 25,000 rupees per person, covering flights and the hotel. Priya is booking the Taj Fort Aguada. Rahul owns the agenda. Day two is a hackathon and day three is free time." },
+    { "id": "vacuum", "title": "Postgres maintenance", "content": "VACUUM reclaims storage occupied by dead tuples. Deleted or updated rows are not physically removed until a vacuum runs. Autovacuum handles this automatically. VACUUM FULL rewrites the table and takes an ACCESS EXCLUSIVE lock, so avoid it on busy tables." },
+    { "id": "sourdough", "title": "Sourdough starter", "content": "Feed the starter 1:1:1 by weight (starter, flour, water) every 12 hours at room temperature. It is ready to bake with when it doubles within 4 to 6 hours and smells mildly sour. Keep it in the fridge between bakes and feed weekly." },
+    { "id": "k8s", "title": "Kubernetes probes", "content": "A liveness probe restarts a container that has stopped responding. A readiness probe removes a pod from Service endpoints until it can take traffic. A startup probe holds off the other probes while a slow application boots." },
+    { "id": "visa", "title": "Japan visa checklist", "content": "For the Japan tourist visa: passport valid for six months, two 45x45 mm photos with a white background, bank statements for the last three months, flight reservation and hotel bookings. Processing takes about five working days at VFS." },
+    { "id": "error", "title": "Incident ERR_4471", "content": "ERR_4471 appeared on the payments service after the 2.3 deploy. Root cause: the connection pool size was set to 5 while the worker count was 12, so requests timed out waiting for a connection. Fix: pool size 20 and a 2 second acquire timeout." },
+    { "id": "running", "title": "Half marathon training", "content": "Week 6 of half marathon training: three easy runs of 6 km, one tempo run of 8 km at 5:20 per km, and a long run of 16 km on Sunday. Keep the long run conversational. Taper in the final two weeks." },
+    { "id": "rrf", "title": "Reciprocal rank fusion", "content": "Reciprocal rank fusion combines ranked lists by summing 1/(k + rank) for each document, with k usually 60. It needs no score normalisation, which makes it a good way to merge BM25 and vector search results." },
+    { "id": "plants", "title": "Houseplant care", "content": "The monstera wants bright indirect light and water when the top 5 cm of soil is dry. The snake plant tolerates low light and should be watered only every three weeks. Repot the fiddle leaf fig in spring." },
+    { "id": "tax", "title": "Tax filing notes", "content": "File the income tax return before July 31. Keep Form 16 from the employer, the interest certificate from the bank, and receipts for 80C investments such as ELSS and PPF. The new regime has no 80C deduction." }
+  ],
+  "questions": [
+    { "q": "When are we flying to Goa?", "expect": "offsite" },
+    { "q": "who is booking the hotel for the team trip", "expect": "offsite" },
+    { "q": "how do I get rid of dead rows in postgres", "expect": "vacuum" },
+    { "q": "which command locks the whole table during cleanup", "expect": "vacuum" },
+    { "q": "how often should I feed my bread starter", "expect": "sourdough" },
+    { "q": "how do I know the starter is ready to bake", "expect": "sourdough" },
+    { "q": "what does a readiness check do for a pod", "expect": "k8s" },
+    { "q": "app takes long to boot and keeps getting killed", "expect": "k8s" },
+    { "q": "what photos do I need for the japan visa", "expect": "visa" },
+    { "q": "documents for travelling to Tokyo", "expect": "visa" },
+    { "q": "ERR_4471", "expect": "error" },
+    { "q": "why were payment requests timing out after the deploy", "expect": "error" },
+    { "q": "what pace for the tempo run", "expect": "running" },
+    { "q": "how long is the sunday long run", "expect": "running" },
+    { "q": "how to merge keyword and semantic search rankings", "expect": "rrf" },
+    { "q": "what is the k constant in RRF", "expect": "rrf" },
+    { "q": "when should I water the monstera", "expect": "plants" },
+    { "q": "plant that survives in a dark room", "expect": "plants" },
+    { "q": "deadline for filing my return", "expect": "tax" },
+    { "q": "can I claim ELSS under the new regime", "expect": "tax" }
+  ]
+}

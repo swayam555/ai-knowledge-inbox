@@ -1,0 +1,10 @@
+node_modules
+**/node_modules
+**/dist
+data
+.e2e-data
+.model-cache
+.env
+web/test-results
+web/playwright-report
+.git

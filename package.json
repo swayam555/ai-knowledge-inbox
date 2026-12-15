@@ -1,0 +1,17 @@
+{
+  "name": "knowledge-inbox",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Minimal AI Knowledge Inbox: save notes and URLs, ask questions, get cited answers from a small RAG pipeline.",
+  "workspaces": ["server", "web"],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w server && npm run build -w web",
+    "start": "npm run start -w server",
+    "test": "npm test -w server && npm test -w web",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "e2e": "npm run e2e -w web",
+    "eval": "npm run eval -w server"
+  },
+  "engines": { "node": ">=22.13" }
+}

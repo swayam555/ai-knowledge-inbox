@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+*.db
+*.db-*
+.env
+.env.local
+coverage/
+test-results/
+playwright-report/
+.model-cache/
+.e2e-data/
