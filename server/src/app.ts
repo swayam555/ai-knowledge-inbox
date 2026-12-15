@@ -60,7 +60,8 @@ export function createApp(services: Services, opts: AppOptions = {}): Express {
     app.use(express.static(opts.webDir, { index: false, maxAge: '1h' }));
     app.get(/^\/(?!api\/).*/, (req, res, next) => {
       if (!req.accepts('html')) return next();
-      res.sendFile(path.join(opts.webDir!, 'index.html'));
+      // `root` matters: without it, `send` rejects absolute paths that contain a dot-directory (e.g. ~/.local/...).
+      res.sendFile('index.html', { root: opts.webDir! });
     });
   }
 

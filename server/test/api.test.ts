@@ -276,3 +276,22 @@ describe('misc', () => {
     expect(services.items.get(item.id)!.status).toBe('ready');
   });
 });
+
+describe('serving the web app', () => {
+  it('serves index.html for client routes even when the build lives under a dot-directory', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const { createApp } = await import('../src/app.js');
+    const webDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kb-')), '.hidden', 'dist');
+    fs.mkdirSync(webDir, { recursive: true });
+    fs.writeFileSync(path.join(webDir, 'index.html'), '<!doctype html><title>ok</title>');
+    const { services } = fresh();
+    const request = (await import('supertest')).default;
+    const api = request(createApp(services, { webDir }));
+    const res = await api.get('/some/client/route').set('accept', 'text/html');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('<title>ok</title>');
+    expect((await api.get('/items')).status).toBe(200); // API routes still win
+  });
+});

@@ -6,7 +6,7 @@ A small, production-style **"AI knowledge inbox"**: save short notes or URLs, as
 - **RAG:** structure-aware chunking → local embeddings (all-MiniLM-L6-v2 via ONNX; no API key needed) → **hybrid retrieval** (vectors + BM25, fused with weighted Reciprocal Rank Fusion) → relevance gate → any OpenAI-compatible LLM (streamed), with an **offline extractive fallback**
 - **Async ingestion:** `POST /ingest` returns `202` immediately; a durable SQLite-backed job queue fetches, chunks and embeds in the background, retrying with exponential backoff and surviving restarts
 - **Frontend:** React 19 + hooks + Tailwind v4: capture box (note / link / text file), live-updating library, streaming answers with clickable citations, source snippets with highlighted terms, history
-- **Tests:** 51 server tests, 14 web tests, 14 Playwright end-to-end tests in two modes, plus a retrieval-quality eval (`npm run eval`)
+- **Tests:** 52 server tests, 14 web tests, 14 Playwright end-to-end tests in two modes, plus a retrieval-quality eval (`npm run eval`)
 
 ![Answer with citations](docs/screenshots/answer.png)
 
@@ -266,7 +266,7 @@ Server-side fetching of user-supplied URLs is a classic SSRF vector. `fetchUrl` 
 ## Testing
 
 ```
-npm test           server: 51 tests · web: 14 tests
+npm test           server: 52 tests · web: 14 tests
 npm run e2e        14 Playwright tests (7 scenarios × {extractive, llm})
 npm run eval       retrieval quality report
 ```
